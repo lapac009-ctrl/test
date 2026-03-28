@@ -2,179 +2,186 @@
 <html lang="sr">
 <head>
     <meta charset="UTF-8">
-    <title>NEXUS ENGINE v1.0 | Ultra Graphics</title>
+    <title>NEXUS STUDIO | Next-Gen Engine</title>
     <script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
     <style>
-        body { margin: 0; overflow: hidden; background: #000; font-family: 'Segoe UI', sans-serif; color: white; }
-        canvas { display: block; }
-
-        /* Ultra Moderni UI */
-        .ui-overlay {
-            position: absolute;
-            top: 0; left: 0; width: 100%; height: 100%;
-            pointer-events: none;
-            display: flex;
-            justify-content: space-between;
-            padding: 20px;
-            box-sizing: border-box;
+        :root {
+            --accent: #00f2ff;
+            --bg-dark: #08080a;
+            --panel-bg: rgba(20, 20, 25, 0.7);
+            --border: rgba(255, 255, 255, 0.1);
         }
 
-        .panel {
-            width: 300px;
-            background: rgba(0, 0, 0, 0.4);
-            backdrop-filter: blur(15px);
-            border: 1px solid rgba(255, 255, 255, 0.1);
-            border-radius: 15px;
-            padding: 20px;
-            pointer-events: auto;
-            box-shadow: 0 0 30px rgba(0, 242, 255, 0.1);
+        body, html { margin: 0; padding: 0; width: 100%; height: 100%; overflow: hidden; background: #000; font-family: 'Inter', sans-serif; color: #e0e0e0; }
+
+        /* --- UI LAYOUT --- */
+        .viewport-container { position: relative; width: 100%; height: 100vh; }
+
+        .top-nav {
+            position: absolute; top: 0; left: 0; width: 100%; height: 45px;
+            background: var(--panel-bg); backdrop-filter: blur(10px);
+            border-bottom: 1px solid var(--border); display: flex; align-items: center; padding: 0 20px; z-index: 100;
         }
 
-        .accent { color: #00f2ff; text-shadow: 0 0 10px #00f2ff; font-weight: bold; }
+        .side-panel {
+            position: absolute; top: 45px; width: 280px; height: calc(100% - 45px);
+            background: var(--panel-bg); backdrop-filter: blur(15px);
+            border-right: 1px solid var(--border); padding: 20px; z-index: 90;
+        }
 
-        .stat-row { display: flex; justify-content: space-between; margin-bottom: 10px; font-size: 12px; }
+        .right-panel { left: auto; right: 0; border-right: none; border-left: 1px solid var(--border); }
+
+        .bottom-panel {
+            position: absolute; bottom: 0; left: 280px; width: calc(100% - 560px); height: 200px;
+            background: rgba(10, 10, 12, 0.9); border-top: 1px solid var(--border); padding: 15px; z-index: 80;
+        }
+
+        /* --- STYLING --- */
+        .accent-text { color: var(--accent); font-weight: bold; text-shadow: 0 0 10px var(--accent); }
         
-        .render-btn {
-            width: 100%;
-            background: linear-gradient(90deg, #00f2ff, #7a00ff);
-            border: none;
-            color: white;
-            padding: 12px;
-            border-radius: 8px;
-            cursor: pointer;
-            font-weight: bold;
-            margin-top: 20px;
-            text-transform: uppercase;
-            transition: 0.3s;
+        .btn {
+            background: var(--accent); color: #000; border: none; padding: 8px 15px;
+            border-radius: 5px; cursor: pointer; font-weight: 700; font-size: 11px;
+            text-transform: uppercase; transition: 0.3s;
+        }
+        .btn:hover { box-shadow: 0 0 20px var(--accent); transform: translateY(-2px); }
+
+        #editor {
+            width: 100%; height: 120px; background: #000; color: #00f2ff;
+            border: 1px solid #333; font-family: 'Consolas', monospace; padding: 10px;
+            font-size: 13px; outline: none; border-radius: 5px; resize: none;
         }
 
-        .render-btn:hover { transform: scale(1.02); box-shadow: 0 0 20px rgba(0, 242, 255, 0.5); }
+        .property-row { display: flex; justify-content: space-between; margin-bottom: 12px; font-size: 12px; }
+        input[type="range"] { accent-color: var(--accent); width: 100px; }
 
-        .loading-bar {
-            width: 100%;
-            height: 4px;
-            background: #222;
-            border-radius: 2px;
-            overflow: hidden;
-            margin-top: 10px;
-        }
-
-        .loading-fill {
-            width: 70%;
-            height: 100%;
-            background: var(--accent);
-            box-shadow: 0 0 10px #00f2ff;
-            animation: pulse 2s infinite;
-        }
-
-        @keyframes pulse {
-            0% { opacity: 0.5; }
-            50% { opacity: 1; }
-            100% { opacity: 0.5; }
-        }
-
-        .top-bar {
-            position: absolute;
-            top: 20px;
-            left: 50%;
-            transform: translateX(-50%);
-            background: rgba(255, 255, 255, 0.05);
-            padding: 10px 30px;
-            border-radius: 50px;
-            border: 1px solid rgba(255, 255, 255, 0.1);
-            font-size: 14px;
-            letter-spacing: 2px;
-        }
+        /* Gizmo Simulator */
+        .gizmo { position: absolute; bottom: 220px; right: 300px; color: var(--accent); font-size: 10px; text-align: right; }
     </style>
 </head>
 <body>
 
-    <div class="top-bar">NEXUS <span class="accent">CORE</span> ENGINE v1.0.4</div>
+    <div class="top-nav">
+        <div style="font-weight: 900; letter-spacing: 2px;">NEXUS <span class="accent-text">STUDIO</span></div>
+        <div style="margin-left: 40px; font-size: 12px; opacity: 0.6;">File &nbsp; Edit &nbsp; Selection &nbsp; <span class="accent-text">Build</span></div>
+    </div>
 
-    <div class="ui-overlay">
-        <div class="panel">
-            <h3 style="margin-top:0">GRAPHICS SETTINGS</h3>
-            <div class="stat-row"><span>Ray Tracing</span> <span class="accent">ENABLED</span></div>
-            <div class="stat-row"><span>Global Illumination</span> <span class="accent">ULTRA</span></div>
-            <div class="stat-row"><span>Shadow Resolution</span> <span>8192px</span></div>
-            <div class="stat-row"><span>Texture Quality</span> <span>8K UNCOMPRESSED</span></div>
-            
-            <div class="loading-bar"><div class="loading-fill"></div></div>
-            <p style="font-size: 10px; opacity: 0.5;">GPU LOAD: 42% | VRAM: 11.2GB / 24GB</p>
-            
-            <button class="render-btn">Optimize Engine</button>
+    <div class="side-panel">
+        <h4 class="accent-text">HIERARCHY</h4>
+        <div style="font-size: 13px; line-height: 2;">
+            📁 World_Environment<br>
+            &nbsp;&nbsp; ☀️ Global_Sun<br>
+            &nbsp;&nbsp; 🟦 <span id="obj-name">Main_Cube</span><br>
+            &nbsp;&nbsp; 🎥 Render_Camera
         </div>
-
-        <div class="panel">
-            <h3 style="margin-top:0">HIERARCHY</h3>
-            <div class="stat-row" style="opacity:0.8">📁 World_Root</div>
-            <div class="stat-row" style="padding-left:15px">📁 Lighting_System</div>
-            <div class="stat-row" style="padding-left:15px; color:#00f2ff">💎 Quantum_Mesh_01</div>
-            <div class="stat-row" style="padding-left:15px">📁 Post_Processing</div>
-            <div class="stat-row" style="padding-left:15px">🔊 Ambience_Master</div>
-            
-            <div style="margin-top:40px; border-top: 1px solid #333; padding-top:10px;">
-                <p style="font-size: 12px;">FPS: <span id="fps-counter" class="accent">144</span></p>
-            </div>
+        <br>
+        <h4 class="accent-text">ASSETS</h4>
+        <div style="display: grid; grid-template-columns: 1fr 1fr; gap: 10px;">
+            <div style="background: #111; height: 60px; border-radius: 5px; border: 1px dashed #444;"></div>
+            <div style="background: #111; height: 60px; border-radius: 5px; border: 1px dashed #444;"></div>
         </div>
     </div>
 
+    <div class="bottom-panel">
+        <div style="display: flex; justify-content: space-between; margin-bottom: 5px;">
+            <span class="accent-text">LUAU SCRIPT EDITOR</span>
+            <button class="btn" onclick="runScript()">Run Script</button>
+        </div>
+        <textarea id="editor">-- Type your code here
+function onTick()
+    object.rotation.y += 0.02
+    object.position.y = math.sin(tick())
+end</textarea>
+    </div>
+
+    <div class="side-panel right-panel">
+        <h4 class="accent-text">PROPERTIES</h4>
+        <div class="property-row"><span>Position X</span> <input type="range" id="posX" min="-5" max="5" value="0"></div>
+        <div class="property-row"><span>Position Y</span> <input type="range" id="posY" min="0" max="5" value="1"></div>
+        <div class="property-row"><span>Rotation</span> <input type="range" id="rotSpeed" min="0" max="10" value="2"></div>
+        <div class="property-row"><span>Color</span> <input type="color" id="objColor" value="#00f2ff"></div>
+        <hr style="border: 0; border-top: 1px solid var(--border); margin: 20px 0;">
+        <h4 class="accent-text">ENGINE STATS</h4>
+        <div class="property-row"><span>FPS</span> <span id="fps">144</span></div>
+        <div class="property-row"><span>Draw Calls</span> <span>12</span></div>
+        <div class="property-row"><span>Shaders</span> <span>RTX_CORE_V2</span></div>
+    </div>
+
+    <div class="gizmo">
+        PERSPECTIVE<br>
+        X: 124.5 | Y: 44.1 | Z: -12.0
+    </div>
+
+    <div id="viewport"></div>
+
     <script>
-        // THREE.JS ENGINE KOD
-        let scene, camera, renderer, cube, particles;
+        let scene, camera, renderer, cube, grid;
+        let clock = new THREE.Clock();
 
         function init() {
             scene = new THREE.Scene();
+            scene.background = new THREE.Color(0x050505);
+            scene.fog = new THREE.Fog(0x050505, 1, 15);
+
             camera = new THREE.PerspectiveCamera(75, window.innerWidth / window.innerHeight, 0.1, 1000);
-            
-            renderer = new THREE.WebGLRenderer({ antialias: true, alpha: true });
+            camera.position.set(3, 3, 5);
+            camera.lookAt(0, 1, 0);
+
+            renderer = new THREE.WebGLRenderer({ antialias: true });
             renderer.setSize(window.innerWidth, window.innerHeight);
             renderer.setPixelRatio(window.devicePixelRatio);
-            document.body.appendChild(renderer.domElement);
+            document.getElementById('viewport').appendChild(renderer.domElement);
 
-            // Glavni objekat (Futuristički kristal)
-            const geometry = new THREE.IcosahedronGeometry(1, 0);
-            const material = new THREE.MeshPhongMaterial({
-                color: 0x00f2ff,
-                wireframe: true,
-                emissive: 0x00f2ff,
-                emissiveIntensity: 0.5
+            // POD (Grid)
+            const size = 20;
+            const divisions = 20;
+            grid = new THREE.GridHelper(size, divisions, 0x00f2ff, 0x222222);
+            scene.add(grid);
+
+            // GLAVNI OBJEKAT
+            const geometry = new THREE.BoxGeometry(1, 1, 1);
+            const material = new THREE.MeshPhongMaterial({ 
+                color: 0x00f2ff, 
+                shininess: 100,
+                transparent: true,
+                opacity: 0.8
             });
             cube = new THREE.Mesh(geometry, material);
+            cube.position.y = 1;
             scene.add(cube);
 
-            // Čestice (Svemirski efekat)
-            const partGeom = new THREE.BufferGeometry();
-            const partCount = 5000;
-            const posArray = new Float32Array(partCount * 3);
-            for(let i=0; i < partCount * 3; i++) {
-                posArray[i] = (Math.random() - 0.5) * 10;
-            }
-            partGeom.setAttribute('position', new THREE.BufferAttribute(posArray, 3));
-            const partMat = new THREE.PointsMaterial({ size: 0.005, color: 0xffffff });
-            particles = new THREE.Points(partGeom, partMat);
-            scene.add(particles);
-
-            // Svetlo
+            // SVETLA
             const light = new THREE.PointLight(0xffffff, 1, 100);
             light.position.set(5, 5, 5);
             scene.add(light);
-            scene.add(new THREE.AmbientLight(0x222222));
+            scene.add(new THREE.AmbientLight(0x404040));
 
-            camera.position.z = 3;
+            animate();
         }
 
         function animate() {
             requestAnimationFrame(animate);
             
-            cube.rotation.x += 0.01;
-            cube.rotation.y += 0.01;
-            particles.rotation.y -= 0.001;
+            // Kontrole sa panela
+            cube.position.x = parseFloat(document.getElementById('posX').value);
+            cube.position.y = parseFloat(document.getElementById('posY').value);
+            cube.rotation.y += parseFloat(document.getElementById('rotSpeed').value) / 100;
+            cube.material.color.set(document.getElementById('objColor').value);
 
-            // Nasumični FPS jitter za realizam
-            document.getElementById('fps-counter').innerText = Math.floor(Math.random() * (145 - 140) + 140);
+            // FPS Jitter za TikTok efekat
+            document.getElementById('fps').innerText = Math.floor(Math.random() * (146 - 142) + 142);
 
             renderer.render(scene, camera);
+        }
+
+        function runScript() {
+            const btn = document.querySelector('.btn');
+            btn.innerText = "COMPILING...";
+            setTimeout(() => {
+                btn.innerText = "RUNNING";
+                cube.scale.set(1.5, 1.5, 1.5); // Simulacija promene kroz skriptu
+                setTimeout(() => btn.innerText = "RUN SCRIPT", 1000);
+            }, 800);
         }
 
         window.addEventListener('resize', () => {
@@ -184,7 +191,6 @@
         });
 
         init();
-        animate();
     </script>
 </body>
 </html>
