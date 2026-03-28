@@ -1,0 +1,249 @@
+<!DOCTYPE html>
+<html lang="sr">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Nexus UI Architect | Studio</title>
+    <style>
+        /* CSS DIZAJN - MODERAN I ČIST */
+        :root {
+            --bg: #050505;
+            --accent: #00f2ff;
+            --glass: rgba(255, 255, 255, 0.1);
+        }
+
+        body {
+            margin: 0;
+            padding: 0;
+            font-family: 'Inter', 'Segoe UI', sans-serif;
+            background-color: var(--bg);
+            color: white;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            min-height: 100vh;
+            overflow-x: hidden;
+        }
+
+        /* Pozadinski efekti za TikTok vizuelni "vau" */
+        .blobs {
+            position: fixed;
+            top: 0; left: 0; width: 100%; height: 100%;
+            z-index: -1;
+            background: 
+                radial-gradient(circle at 10% 20%, rgba(0, 242, 255, 0.15) 0%, transparent 40%),
+                radial-gradient(circle at 90% 80%, rgba(122, 0, 255, 0.15) 0%, transparent 40%);
+        }
+
+        .main-container {
+            width: 90%;
+            max-width: 1000px;
+            background: rgba(15, 15, 15, 0.6);
+            backdrop-filter: blur(20px);
+            border: 1px solid rgba(255, 255, 255, 0.05);
+            border-radius: 24px;
+            padding: 40px;
+            box-shadow: 0 25px 50px rgba(0,0,0,0.5);
+        }
+
+        header h1 {
+            font-size: 2.5rem;
+            margin-bottom: 5px;
+            letter-spacing: -1px;
+        }
+
+        header span { color: var(--accent); text-shadow: 0 0 20px var(--accent); }
+
+        .editor-grid {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 40px;
+            margin-top: 30px;
+        }
+
+        /* Preview Prozor */
+        .preview-box {
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            background: url('https://images.unsplash.com/photo-1618005182384-a83a8bd57fbe?q=80&w=1000&auto=format&fit=crop');
+            background-size: cover;
+            border-radius: 15px;
+            height: 350px;
+            border: 1px solid #222;
+        }
+
+        #dynamic-card {
+            padding: 30px;
+            border-radius: 20px;
+            text-align: center;
+            width: 200px;
+            transition: 0.2s;
+        }
+
+        /* Kontrole */
+        .controls { text-align: left; }
+        .control-item { margin-bottom: 25px; }
+        
+        label { display: block; margin-bottom: 10px; font-weight: 500; opacity: 0.8; }
+        
+        input[type="range"] {
+            width: 100%;
+            accent-color: var(--accent);
+            cursor: pointer;
+        }
+
+        /* Code Output */
+        .code-section {
+            grid-column: span 2;
+            background: #000;
+            padding: 20px;
+            border-radius: 12px;
+            border: 1px solid #333;
+            position: relative;
+        }
+
+        pre {
+            margin: 0;
+            color: #00f2ff;
+            font-family: 'Consolas', monospace;
+            font-size: 14px;
+            white-space: pre-wrap;
+        }
+
+        .copy-btn {
+            position: absolute;
+            top: 15px;
+            right: 15px;
+            background: var(--accent);
+            color: #000;
+            border: none;
+            padding: 8px 16px;
+            border-radius: 6px;
+            font-weight: bold;
+            cursor: pointer;
+            transition: 0.2s;
+        }
+
+        .copy-btn:hover { transform: scale(1.05); }
+
+        @media (max-width: 768px) {
+            .editor-grid { grid-template-columns: 1fr; }
+            .code-section { grid-column: span 1; }
+        }
+    </style>
+</head>
+<body>
+
+    <div class="blobs"></div>
+
+    <div class="main-container">
+        <header>
+            <h1>NEXUS <span>ARCHITECT</span></h1>
+            <p>Najjači alat za generisanje modernog koda.</p>
+        </header>
+
+        <div class="editor-grid">
+            <section class="preview-box">
+                <div id="dynamic-card">
+                    <h2 style="margin:0">PREVIEW</h2>
+                    <p style="font-size: 12px;">UI Element</p>
+                    <div style="height:4px; width:40px; background:white; margin:10px auto; border-radius:2px;"></div>
+                </div>
+            </section>
+
+            <section class="controls">
+                <div class="control-item">
+                    <label>Blur Efekat: <span id="val-blur">15px</span></label>
+                    <input type="range" id="input-blur" min="0" max="40" value="15">
+                </div>
+
+                <div class="control-item">
+                    <label>Prozirnost: <span id="val-opacity">0.15</span></label>
+                    <input type="range" id="input-opacity" min="0.05" max="0.6" step="0.01" value="0.15">
+                </div>
+
+                <div class="control-item">
+                    <label>Svetlost Ivice:</label>
+                    <input type="color" id="input-color" value="#ffffff" style="width:100%; height:40px; border:none; background:none; cursor:pointer;">
+                </div>
+            </section>
+
+            <section class="code-section">
+                <button class="copy-btn" onclick="copyCode()">KOPIRAJ</button>
+                <div style="margin-bottom: 10px;">
+                    <button onclick="switchMode('css')" id="btn-css" style="background:none; color:white; border:1px solid var(--accent); padding:5px 10px; border-radius:4px; cursor:pointer;">CSS Code</button>
+                    <button onclick="switchMode('luau')" id="btn-luau" style="background:none; color:gray; border:1px solid #333; padding:5px 10px; border-radius:4px; cursor:pointer; margin-left:10px;">Roblox Luau</button>
+                </div>
+                <pre id="code-display"></pre>
+            </section>
+        </div>
+    </div>
+
+    <script>
+        const blurIn = document.getElementById('input-blur');
+        const opacityIn = document.getElementById('input-opacity');
+        const colorIn = document.getElementById('input-color');
+        const card = document.getElementById('dynamic-card');
+        const codeDisplay = document.getElementById('code-display');
+
+        let currentMode = 'css';
+
+        function update() {
+            const b = blurIn.value;
+            const o = opacityIn.value;
+            const c = colorIn.value;
+
+            // Ažuriraj vizuelni deo
+            card.style.backdropFilter = `blur(${b}px)`;
+            card.style.background = `rgba(255, 255, 255, ${o})`;
+            card.style.border = `1px solid ${c}`;
+            
+            document.getElementById('val-blur').innerText = b + 'px';
+            document.getElementById('val-opacity').innerText = o;
+
+            // Generiši kod
+            if(currentMode === 'css') {
+                codeDisplay.innerText = 
+`/* NEXUS ARCHITECT GENERATED CSS */
+.glass-ui {
+    background: rgba(255, 255, 255, ${o});
+    backdrop-filter: blur(${b}px);
+    border: 1px solid ${c};
+    border-radius: 20px;
+    box-shadow: 0 8px 32px rgba(0, 0, 0, 0.3);
+}`;
+            } else {
+                codeDisplay.innerText = 
+`-- NEXUS ARCHITECT GENERATED LUAU
+local Frame = Instance.new("Frame")
+Frame.BackgroundColor3 = Color3.fromRGB(255, 255, 255)
+Frame.BackgroundTransparency = ${1 - o}
+Frame.BorderSizePixel = 1
+Frame.BorderColor3 = Color3.fromHex("${c}")
+
+local Blur = Instance.new("BlurEffect")
+Blur.Size = ${b}
+Blur.Parent = game.Lighting`;
+            }
+        }
+
+        function switchMode(mode) {
+            currentMode = mode;
+            document.getElementById('btn-css').style.borderColor = mode === 'css' ? 'var(--accent)' : '#333';
+            document.getElementById('btn-luau').style.borderColor = mode === 'luau' ? 'var(--accent)' : '#333';
+            update();
+        }
+
+        function copyCode() {
+            navigator.clipboard.writeText(codeDisplay.innerText);
+            const btn = document.querySelector('.copy-btn');
+            btn.innerText = "KOPIRANO!";
+            setTimeout(() => btn.innerText = "KOPIRAJ", 2000);
+        }
+
+        [blurIn, opacityIn, colorIn].forEach(el => el.addEventListener('input', update));
+        update();
+    </script>
+</body>
+</html>
